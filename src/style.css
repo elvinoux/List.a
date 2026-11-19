@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+/* Tokens from the List.a design guide (Figma > Design guide > Foundations) */
+@theme {
+  --color-page: #ffffff;
+  --color-surface: #f7f3e9;
+  --color-selected: #e8efff;
+  --color-line: #e2dac6;
+  --color-ink: #1d1a14;
+  --color-mute: #655d4f;
+  --color-sign: #ffc61a;
+  --color-sign-edge: #c9251b;
+  --color-key: #fff7d6;
+  --color-key-shadow: #c99a00;
+  --color-restock: #2457c5;
+  --color-restock-edge: #0f2f7a;
+  --color-go: #0f7a45;
+  --color-danger: #c9251b;
+  --color-warn: #8a5200;
+  --color-focus: #1f4fbf;
+  --color-store1: #c9251b;
+  --color-store2: #1f4fbf;
+
+  --font-display: "Baloo 2", system-ui, sans-serif;
+  --font-sans: "Figtree", system-ui, sans-serif;
+  --font-brand: "Fredoka", "Figtree", sans-serif;
+
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+}
+
+@layer base {
+  html, body, #app { height: 100%; }
+  body { @apply bg-page text-ink font-sans antialiased; -webkit-tap-highlight-color: transparent; }
+  button, input { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+}
+
+@utility money { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.01em; line-height: 1; }
+@utility pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }

@@ -1,0 +1,74 @@
+rules_version = '2';
+// Replace OWNER_EMAIL below with your Google email (same as VITE_OWNER_EMAIL).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owner() {
+      return signedIn()
+        && request.auth.token.email == 'OWNER_EMAIL'
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function storeDoc() { return get(/databases/$(database)/documents/stores/$(request.auth.uid)); }
+    function isStore() { return signedIn() && !owner() && exists(/databases/$(database)/documents/stores/$(request.auth.uid)); }
+    function active() { return isStore() && storeDoc().data.approved == true; }
+    function onlyChanged(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    function mine(sid) { return signedIn() && request.auth.uid == sid; }
+
+    match /stores/{sid} {
+      allow read: if owner() || mine(sid);
+      // A store phone signs up itself and always starts unapproved.
+      allow create: if mine(sid) && !owner()
+        && request.resource.data.keys().hasOnly(['name', 'email', 'approved', 'pinHash', 'createdAt'])
+        && request.resource.data.approved == false
+        && request.resource.data.name is string && request.resource.data.name.size() > 0;
+      // Owner approves / logs out a phone or resets its PIN. A phone may set its PIN once.
+      allow update: if (owner() && onlyChanged(['approved', 'pinHash']))
+        || (mine(sid) && onlyChanged(['pinHash']) && resource.data.pinHash == null && request.resource.data.pinHash is string);
+
+      match /stock/{itemId} {
+        allow read: if owner() || mine(sid);
+        // Known limit: rules can't check that a phone only adds/subtracts the right amount.
+        // The owner's stock check is the backstop.
+        allow write: if owner() || (mine(sid) && active());
+      }
+    }
+
+    match /items/{itemId} {
+      allow read: if owner() || isStore();
+      // Store keepers can add an item but never set its price or cost.
+      allow create: if active()
+        && request.resource.data.price == null && request.resource.data.cost == null
+        && request.resource.data.hidden == false
+        && request.resource.data.createdByStore == request.auth.uid;
+      allow update, delete: if owner();
+    }
+
+    match /sales/{saleId} {
+      // resource == null lets a phone check "does this sale already exist?" before writing.
+      allow read: if owner() || (isStore() && (resource == null || resource.data.storeId == request.auth.uid));
+      allow create: if active()
+        && request.resource.data.storeId == request.auth.uid
+        && request.resource.data.void == false
+        && request.resource.data.qty is int && request.resource.data.qty > 0 && request.resource.data.qty <= 999
+        && request.resource.data.price == get(/databases/$(database)/documents/items/$(request.resource.data.itemId)).data.price
+        && request.resource.data.cost == get(/databases/$(database)/documents/items/$(request.resource.data.itemId)).data.cost;
+      // Only void, never delete or edit.
+      allow update: if active() && resource.data.storeId == request.auth.uid
+        && resource.data.void == false && request.resource.data.void == true
+        && onlyChanged(['void', 'voidAt']);
+      allow delete: if false;
+    }
+
+    match /restocks/{rid} {
+      allow read: if owner() || (isStore() && (resource == null || resource.data.storeId == request.auth.uid));
+      allow create: if active() && request.resource.data.storeId == request.auth.uid;
+      allow update, delete: if owner();
+    }
+
+    match /dailyTotals/{tid} {
+      allow read: if owner() || (isStore() && tid.matches(request.auth.uid + '_.*'));
+      allow write: if owner() || (active() && tid.matches(request.auth.uid + '_.*'));
+    }
+  }
+}
