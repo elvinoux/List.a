@@ -30,17 +30,17 @@ async function save() {
     <form class="mt-2 flex flex-col gap-4" @submit.prevent="ok && !busy && save()">
       <TextInput id="ni-name" v-model="f.name" label="Item name" placeholder="Example: Banana cue" autocomplete="off" />
       <fieldset>
-        <legend class="font-bold">Looks like</legend>
-        <div class="mt-1 grid grid-cols-5 gap-2">
+        <legend class="text-sm font-semibold">Looks like</legend>
+        <div class="mt-1.5 grid grid-cols-5 gap-2">
           <button v-for="s in SHAPES" :key="s" type="button" :aria-label="s" :aria-pressed="f.shape === s" @click="f.shape = s"
-            :class="['flex min-h-14 items-center justify-center rounded-sm border-2 bg-surface', f.shape === s ? 'border-ink ring-2 ring-ink' : 'border-line']">
+            :class="['flex min-h-14 items-center justify-center rounded-sm border bg-page transition-colors', f.shape === s ? 'border-ink bg-surface ring-2 ring-ink' : 'border-line']">
             <ProductIcon :shape="s" color="#8a8170" :size="40" />
           </button>
         </div>
       </fieldset>
       <fieldset>
-        <legend class="font-bold">Kind</legend>
-        <div class="mt-1 flex flex-wrap gap-2"><Chip v-for="k in KINDS" :key="k" :selected="f.kind === k" @click="f.kind = k">{{ k }}</Chip></div>
+        <legend class="text-sm font-semibold">Kind</legend>
+        <div class="mt-1.5 flex flex-wrap gap-2"><Chip v-for="k in KINDS" :key="k" :selected="f.kind === k" @click="f.kind = k">{{ k }}</Chip></div>
       </fieldset>
       <TextInput id="ni-qty" v-model="f.qty" label="How many on the shelf now?" inputmode="numeric" placeholder="0" />
       <p class="text-sm text-mute">The owner will set the price. You can sell it once it has one.</p>

@@ -4,10 +4,10 @@ defineEmits(['update:modelValue'])
 </script>
 
 <template>
-  <label :for="id" class="block font-bold">
+  <label :for="id" class="block text-sm font-semibold">
     {{ label }}
     <input :id="id" :type="type" :inputmode="inputmode" :autocomplete="autocomplete" :placeholder="placeholder" :value="modelValue"
       @input="$emit('update:modelValue', $event.target.value)"
-      class="mt-1 block min-h-[52px] w-full rounded-md border-2 border-line bg-page px-3 text-lg font-normal placeholder:text-mute/70" />
+      class="field mt-1.5 block min-h-[52px] w-full px-4 text-[17px] font-normal" />
   </label>
 </template>

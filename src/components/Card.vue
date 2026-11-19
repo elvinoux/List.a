@@ -1,3 +1,3 @@
 <template>
-  <section class="rounded-lg border-2 border-line bg-surface p-3.5"><slot /></section>
+  <section class="surface-card p-4"><slot /></section>
 </template>

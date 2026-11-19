@@ -15,7 +15,8 @@ const routes = [
     children: [
       { path: 'sell', component: () => import('./views/store/Sell.vue') },
       { path: 'restock', component: () => import('./views/store/Restock.vue') },
-      { path: 'today', component: () => import('./views/store/Today.vue') }
+      { path: 'today', component: () => import('./views/store/Today.vue') },
+      { path: 'profile', component: () => import('./views/store/Profile.vue') }
     ]
   },
   {
@@ -23,7 +24,8 @@ const routes = [
     children: [
       { path: '', redirect: '/owner/metrics' },
       { path: 'metrics', component: () => import('./views/owner/Metrics.vue') },
-      { path: 'stocks', component: () => import('./views/owner/Stocks.vue') }
+      { path: 'stocks', component: () => import('./views/owner/Stocks.vue') },
+      { path: 'profile', component: () => import('./views/owner/Profile.vue') }
     ]
   },
   { path: '/:pathMatch(.*)*', redirect: '/' }

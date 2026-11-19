@@ -92,8 +92,8 @@ const pct = (p, s) => (s ? Math.round(p / s * 100) + '%' : '–')
           <div class="min-w-0"><b>{{ it.name }}</b><p class="text-sm text-mute">Added at {{ storeName(it.createdByStore) }}, {{ time(it.createdAt?.toDate()) }} · {{ od.stock[it.createdByStore]?.[it.id] ?? 0 }} on shelf</p></div>
         </div>
         <div class="mt-2.5 grid grid-cols-2 gap-2.5">
-          <label :for="`nc-${it.id}`" class="font-bold">Your cost ₱<input :id="`nc-${it.id}`" v-model="d(it.id).cost" inputmode="decimal" class="mt-1 block min-h-[52px] w-full rounded-md border-2 border-line bg-page px-3 text-lg font-normal" /></label>
-          <label :for="`np-${it.id}`" class="font-bold">Price ₱<input :id="`np-${it.id}`" v-model="d(it.id).price" inputmode="decimal" class="mt-1 block min-h-[52px] w-full rounded-md border-2 border-line bg-page px-3 text-lg font-normal" /></label>
+          <label :for="`nc-${it.id}`" class="text-sm font-semibold">Your cost ₱<input :id="`nc-${it.id}`" v-model="d(it.id).cost" inputmode="decimal" class="mt-1 block min-h-[52px] w-full field px-3 text-[17px] font-normal" /></label>
+          <label :for="`np-${it.id}`" class="text-sm font-semibold">Price ₱<input :id="`np-${it.id}`" v-model="d(it.id).price" inputmode="decimal" class="mt-1 block min-h-[52px] w-full field px-3 text-[17px] font-normal" /></label>
         </div>
         <div class="mt-2.5 flex justify-end gap-2">
           <AppButton size="sm" variant="secondary" @click="remove(it)">Remove</AppButton>
@@ -144,7 +144,7 @@ const pct = (p, s) => (s ? Math.round(p / s * 100) + '%' : '–')
     <div class="grid gap-2">
       <div v-for="d in days7" :key="d.k" class="grid grid-cols-[4.2em_minmax(0,1fr)_4.6em] items-center gap-2 text-sm">
         <span :class="d.label === 'Today' ? 'font-bold' : 'text-mute'">{{ d.label }}</span>
-        <span class="flex h-[22px] overflow-hidden rounded-md bg-surface"><span v-for="p in d.per" :key="p.id" :style="{ width: (p.v / max7 * 100) + '%', background: colorOf(p.id) }" /></span>
+        <span class="flex h-[22px] overflow-hidden rounded-full bg-sunken"><span v-for="p in d.per" :key="p.id" :style="{ width: (p.v / max7 * 100) + '%', background: colorOf(p.id) }" /></span>
         <span class="text-right font-bold tabular-nums">{{ peso(d.per.reduce((a, p) => a + p.v, 0)) }}</span>
       </div>
     </div>
@@ -164,7 +164,7 @@ const pct = (p, s) => (s ? Math.round(p / s * 100) + '%' : '–')
       </div>
       <p v-if="month.all.missingCost" class="mt-2 text-sm font-bold text-warn">{{ month.all.missingCost }} sales had no cost, so profit is overstated.</p>
       <table class="mt-3 w-full text-sm">
-        <thead><tr class="border-b-2 border-line text-left text-mute"><th class="py-1.5 font-semibold">Store</th><th class="text-right font-semibold">Sales</th><th class="text-right font-semibold">Profit</th><th class="text-right font-semibold">Margin</th></tr></thead>
+        <thead><tr class="border-b border-line text-left text-mute"><th class="py-1.5 font-semibold">Store</th><th class="text-right font-semibold">Sales</th><th class="text-right font-semibold">Profit</th><th class="text-right font-semibold">Margin</th></tr></thead>
         <tbody><tr v-for="s in month.perStore" :key="s.id" class="border-b border-line"><td class="py-2">{{ s.name }}</td><td class="text-right tabular-nums">{{ peso(s.sales) }}</td><td class="text-right tabular-nums">{{ peso(s.profit) }}</td><td class="text-right tabular-nums">{{ pct(s.profit, s.sales) }}</td></tr></tbody>
       </table>
       <div class="mt-3 flex h-[90px] items-end gap-0.5" role="img" :aria-label="`Sales each day of ${mName(mOff)}`">

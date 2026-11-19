@@ -7,7 +7,7 @@ import { dayKey, peso } from '../lib/format'
 
 const today = computed(() => sumTotals({ from: dayKey(), to: dayKey() }).sales)
 const yday = computed(() => { const d = new Date(); d.setDate(d.getDate() - 1); const k = dayKey(d); return sumTotals({ from: k, to: k }).sales })
-const tabs = [{ to: '/owner/metrics', label: 'Metrics', icon: 'metrics' }, { to: '/owner/stocks', label: 'Stocks', icon: 'restock' }]
+const tabs = [{ to: '/owner/metrics', label: 'Metrics', icon: 'metrics' }, { to: '/owner/stocks', label: 'Stocks', icon: 'restock' }, { to: '/owner/profile', label: 'Profile', icon: 'profile' }]
 </script>
 
 <template>

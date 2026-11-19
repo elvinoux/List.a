@@ -1,34 +1,48 @@
 @import "tailwindcss";
 
-/* Tokens from the List.a design guide (Figma > Design guide > Foundations) */
+/* List.a design system: sleek, calm surfaces; the yellow store sign stays the brand moment. */
 @theme {
-  --color-page: #ffffff;
-  --color-surface: #f7f3e9;
-  --color-selected: #e8efff;
-  --color-line: #e2dac6;
-  --color-ink: #1d1a14;
-  --color-mute: #655d4f;
+  /* Neutrals: warm off-white page, white surfaces, hairline borders */
+  --color-page: #f6f5f1;
+  --color-surface: #ffffff;
+  --color-sunken: #efede6;
+  --color-line: #e6e2d8;
+  --color-line-strong: #cfc9ba;
+  --color-ink: #17150f;
+  --color-mute: #6a6356;
+  --color-selected: #fff4cc;
+
+  /* Brand */
   --color-sign: #ffc61a;
+  --color-sign-soft: #ffeaa3;
   --color-sign-edge: #c9251b;
-  --color-key: #fff7d6;
-  --color-key-shadow: #c99a00;
+  --color-key: #fff8dc;
+  --color-key-shadow: #d9a600;
   --color-restock: #2457c5;
   --color-restock-edge: #0f2f7a;
+
+  /* Status */
   --color-go: #0f7a45;
-  --color-danger: #c9251b;
+  --color-go-soft: #e3f3ea;
+  --color-danger: #c42a20;
+  --color-danger-soft: #fde8e6;
   --color-warn: #8a5200;
+  --color-warn-soft: #fdf0dc;
   --color-focus: #1f4fbf;
   --color-store1: #c9251b;
   --color-store2: #1f4fbf;
 
-  --font-display: "Baloo 2", system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "Figtree", system-ui, sans-serif;
-  --font-brand: "Fredoka", "Figtree", sans-serif;
+  --font-brand: "Plus Jakarta Sans", "Figtree", sans-serif;
 
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 16px;
-  --radius-xl: 22px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --shadow-card: 0 1px 2px rgb(23 21 15 / .04), 0 2px 10px rgb(23 21 15 / .04);
+  --shadow-float: 0 4px 12px rgb(23 21 15 / .08), 0 12px 32px rgb(23 21 15 / .12);
 }
 
 @layer base {
@@ -36,7 +50,20 @@
   body { @apply bg-page text-ink font-sans antialiased; -webkit-tap-highlight-color: transparent; }
   button, input { font: inherit; color: inherit; }
   :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  ::selection { background: var(--color-sign-soft); }
 }
 
-@utility money { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.01em; line-height: 1; }
+/* Money and headings: tight, confident, numbers line up */
+@utility money { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.025em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 @utility pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* A white card that floats slightly above the page */
+@utility surface-card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+
+/* Text field: white, hairline, darkens on focus */
+@utility field {
+  background: var(--color-surface); border: 1px solid var(--color-line-strong); border-radius: var(--radius-sm);
+  transition: border-color .15s, box-shadow .15s;
+  &::placeholder { color: color-mix(in oklab, var(--color-mute) 70%, transparent); }
+  &:focus-visible { outline: none; border-color: var(--color-ink); box-shadow: 0 0 0 4px rgb(23 21 15 / .1); }
+}

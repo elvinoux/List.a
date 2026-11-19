@@ -3,7 +3,6 @@ import { ref, computed, reactive } from 'vue'
 import { od, approvedStores } from '../../lib/ownerData'
 import { peso, LOW } from '../../lib/format'
 import { setItemPrice, setApproved, saveErrorText } from '../../lib/data'
-import { logOut } from '../../lib/session'
 import { showToast } from '../../lib/toast'
 import Card from '../../components/Card.vue'
 import Chip from '../../components/Chip.vue'
@@ -47,12 +46,12 @@ const since = s => s.createdAt?.toDate().toLocaleDateString('en-PH', { month: 's
     <div class="flex gap-2"><Chip v-for="s in approvedStores" :key="s.id" :selected="checkStore === s.id" @click="cs = s.id">{{ s.name }}</Chip></div>
     <Card>
       <table class="w-full text-sm">
-        <thead><tr class="border-b-2 border-line text-left text-mute"><th class="py-1.5 font-semibold">Item</th><th class="text-right font-semibold">App says</th><th class="text-right font-semibold">Counted</th><th class="text-right font-semibold">Gap</th></tr></thead>
+        <thead><tr class="border-b border-line text-left text-mute"><th class="py-1.5 font-semibold">Item</th><th class="text-right font-semibold">App says</th><th class="text-right font-semibold">Counted</th><th class="text-right font-semibold">Gap</th></tr></thead>
         <tbody>
           <tr v-for="r in rows" :key="r.key" class="border-b border-line">
             <td class="py-1.5">{{ r.i.name }}</td>
             <td class="text-right tabular-nums">{{ r.app }}</td>
-            <td class="text-right"><input :id="`cnt-${r.key}`" v-model="counts[r.key]" inputmode="numeric" :aria-label="`Counted ${r.i.name}`" class="min-h-11 w-16 rounded-sm border-2 border-line bg-page text-center text-base" /></td>
+            <td class="text-right"><input :id="`cnt-${r.key}`" v-model="counts[r.key]" inputmode="numeric" :aria-label="`Counted ${r.i.name}`" class="min-h-11 w-16 field text-center text-base" /></td>
             <td :class="['text-right tabular-nums', r.gap < 0 && 'font-bold text-danger']">{{ r.gap === null ? '' : r.gap > 0 ? '+' + r.gap : r.gap }}</td>
           </tr>
         </tbody>
@@ -64,12 +63,12 @@ const since = s => s.createdAt?.toDate().toLocaleDateString('en-PH', { month: 's
     <p class="text-mute">Your cost is what you pay for one piece. Changes apply to new sales only. Red margin = under 15%.</p>
     <Card>
       <table class="w-full text-sm">
-        <thead><tr class="border-b-2 border-line text-left text-mute"><th class="py-1.5 font-semibold">Item</th><th class="text-right font-semibold">Cost ₱</th><th class="text-right font-semibold">Price ₱</th><th class="text-right font-semibold">Margin</th></tr></thead>
+        <thead><tr class="border-b border-line text-left text-mute"><th class="py-1.5 font-semibold">Item</th><th class="text-right font-semibold">Cost ₱</th><th class="text-right font-semibold">Price ₱</th><th class="text-right font-semibold">Margin</th></tr></thead>
         <tbody>
           <tr v-for="i in priced" :key="i.id" class="border-b border-line">
             <td class="py-1.5">{{ i.name }}</td>
-            <td class="text-right"><input :id="`pc-${i.id}`" :value="i.cost ?? ''" inputmode="decimal" :aria-label="`Cost of ${i.name}`" @change="savePrice(i, 'cost', $event.target.value)" class="min-h-11 w-16 rounded-sm border-2 border-line bg-page text-center text-base" /></td>
-            <td class="text-right"><input :id="`pp-${i.id}`" :value="i.price" inputmode="decimal" :aria-label="`Price of ${i.name}`" @change="savePrice(i, 'price', $event.target.value)" class="min-h-11 w-16 rounded-sm border-2 border-line bg-page text-center text-base" /></td>
+            <td class="text-right"><input :id="`pc-${i.id}`" :value="i.cost ?? ''" inputmode="decimal" :aria-label="`Cost of ${i.name}`" @change="savePrice(i, 'cost', $event.target.value)" class="min-h-11 w-16 field text-center text-base" /></td>
+            <td class="text-right"><input :id="`pp-${i.id}`" :value="i.price" inputmode="decimal" :aria-label="`Price of ${i.name}`" @change="savePrice(i, 'price', $event.target.value)" class="min-h-11 w-16 field text-center text-base" /></td>
             <td :class="['text-right tabular-nums', margin(i) !== null && margin(i) < 15 && 'font-bold text-danger']">{{ margin(i) === null ? '–' : margin(i) + '%' }}</td>
           </tr>
         </tbody>
@@ -90,7 +89,5 @@ const since = s => s.createdAt?.toDate().toLocaleDateString('en-PH', { month: 's
         <AppButton v-else size="sm" @click="approve(s, true)">Approve</AppButton>
       </div>
     </Card>
-
-    <AppButton block variant="secondary" class="mt-2" @click="logOut">Log out of owner view</AppButton>
   </main>
 </template>

@@ -6,17 +6,17 @@ defineEmits(['pick'])
 </script>
 
 <template>
-  <div v-if="item.price == null" class="flex min-h-[160px] flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-dashed border-line bg-surface p-2 text-center opacity-60">
+  <div v-if="item.price == null" class="flex min-h-[160px] flex-col items-center justify-center gap-0.5 rounded-lg border border-dashed border-line-strong p-3 text-center opacity-70">
     <ProductIcon :shape="item.shape" :color="item.color" />
-    <span class="text-[15px] font-bold leading-tight">{{ item.name }}</span>
+    <span class="mt-1 text-[15px] font-semibold leading-tight">{{ item.name }}</span>
     <span class="text-sm font-semibold text-mute">Waiting for price</span>
     <span class="text-sm font-semibold text-mute">{{ left }} left</span>
   </div>
   <button v-else type="button" @click="$emit('pick', item)" :aria-label="`${item.name}, ${peso(item.price)}, ${left} left`"
-    class="flex min-h-[160px] flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-line bg-surface p-2 text-center active:scale-[.97]">
+    class="flex min-h-[160px] flex-col items-center justify-center gap-1 surface-card p-3 text-center transition duration-150 active:scale-[.97]">
     <ProductIcon :shape="item.shape" :color="item.color" />
-    <span class="text-[15px] font-bold leading-tight">{{ item.name }}</span>
-    <span class="money text-[22px]">{{ peso(item.price) }}</span>
+    <span class="mt-1 text-[15px] font-semibold leading-tight">{{ item.name }}</span>
+    <span class="money text-[21px]">{{ peso(item.price) }}</span>
     <span :class="['text-sm font-semibold', left <= LOW ? 'text-danger' : 'text-mute']">{{ left }} left</span>
   </button>
 </template>

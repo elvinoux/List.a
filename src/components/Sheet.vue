@@ -8,14 +8,16 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <div class="fixed inset-0 z-20 flex items-end justify-center bg-black/45" @click.self="emit('close')">
+  <div class="fixed inset-0 z-20 flex items-end justify-center bg-ink/40 backdrop-blur-[2px] motion-safe:animate-[sheet-fade_.18s_ease-out]" @click.self="emit('close')">
     <div role="dialog" aria-modal="true" :aria-label="label"
-      class="max-h-[92vh] w-full max-w-[480px] overflow-auto rounded-t-xl bg-page px-4 pt-5 pb-[calc(18px+env(safe-area-inset-bottom,0px))] motion-safe:animate-[up_.18s_ease-out]">
+      class="max-h-[92vh] w-full max-w-[480px] overflow-auto rounded-t-xl bg-surface px-5 pt-3 pb-[calc(20px+env(safe-area-inset-bottom,0px))] shadow-[var(--shadow-float)] motion-safe:animate-[sheet-up_.24s_cubic-bezier(.2,.8,.2,1)]">
+      <div class="mx-auto mb-4 h-1.5 w-10 rounded-full bg-line" aria-hidden="true" />
       <slot />
     </div>
   </div>
 </template>
 
 <style>
-@keyframes up { from { transform: translateY(40px); opacity: .5 } }
+@keyframes sheet-up { from { transform: translateY(48px); opacity: .6 } }
+@keyframes sheet-fade { from { opacity: 0 } }
 </style>

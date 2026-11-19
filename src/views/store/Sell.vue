@@ -11,11 +11,10 @@ import CategoryChips from '../../components/CategoryChips.vue'
 import Sheet from '../../components/Sheet.vue'
 import Stepper from '../../components/Stepper.vue'
 import AppButton from '../../components/AppButton.vue'
-import AddItemSheet from '../../components/AddItemSheet.vue'
 
 const cat = ref('All')
 const shown = computed(() => sd.items.filter(i => cat.value === 'All' || i.kind === cat.value))
-const pick = ref(null), qty = ref(1), saleId = ref(''), busy = ref(false), err = ref(''), adding = ref(false)
+const pick = ref(null), qty = ref(1), saleId = ref(''), busy = ref(false), err = ref('')
 
 function open(item) { pick.value = item; qty.value = 1; saleId.value = newId(); err.value = '' }
 async function save() {
@@ -41,11 +40,9 @@ async function save() {
     </div>
     <CategoryChips v-model="cat" />
     <p v-if="sd.loaded && !shown.length" class="px-4 py-8 text-center text-mute">No items here yet.</p>
-    <div class="grid grid-cols-2 gap-2.5 px-4 pt-3 pb-24 min-[420px]:grid-cols-3">
+    <div class="grid grid-cols-2 gap-2.5 px-4 pt-3 pb-4 min-[420px]:grid-cols-3">
       <ProductTile v-for="it in shown" :key="it.id" :item="it" :left="leftOf(it.id)" @pick="open" />
     </div>
-    <button type="button" @click="adding = true"
-      class="fixed right-4 bottom-[88px] z-10 min-h-12 rounded-full bg-sign px-5 font-bold text-ink shadow-[0_4px_14px_rgb(0_0_0/.18)]">+ Item not in the list</button>
 
     <Sheet v-if="pick" :label="pick.name" @close="pick = null">
       <div class="flex flex-col items-center gap-1 text-center">
@@ -63,6 +60,5 @@ async function save() {
         <AppButton block variant="secondary" @click="pick = null">Cancel</AppButton>
       </div>
     </Sheet>
-    <AddItemSheet v-if="adding" :store-id="session.user.uid" @close="adding = false" />
   </section>
 </template>

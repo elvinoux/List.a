@@ -23,15 +23,16 @@ async function key(k) {
 </script>
 
 <template>
-  <main class="flex min-h-full flex-col items-center justify-center gap-4 bg-white px-4 py-10 text-center">
-    <img src="/icon.svg" alt="" width="56" height="56" />
-    <h1 class="money text-[28px]">{{ session.store?.name }}</h1>
-    <div>
-      <p class="font-bold">{{ first ? 'Type the PIN again' : 'Choose a 4-digit PIN' }}</p>
-      <p class="text-sm">{{ first ? 'To make sure it’s right.' : 'Store keepers enter this to open the app.' }}</p>
+  <main class="flex min-h-full bg-page p-4">
+    <div class="mx-auto flex w-full max-w-[480px] flex-col items-center justify-center gap-3 rounded-[28px] bg-sign px-4 py-10 text-center">
+      <h1 class="money text-[26px]">{{ session.store?.name }}</h1>
+      <div class="flex flex-col gap-2">
+        <p class="font-bold">{{ first ? 'Type the PIN again' : 'Choose a 4-digit PIN' }}</p>
+        <p class="text-sm">{{ first ? 'To make sure it’s right.' : 'Store keepers enter this to open the app.' }}</p>
+      </div>
+      <PinDots :count="pin.length" :error="bad" />
+      <p class="min-h-5 text-sm font-bold text-danger" role="alert">{{ bad ? 'The PINs don’t match. Start again.' : err }}</p>
+      <Keypad @key="key" />
     </div>
-    <PinDots :count="pin.length" :error="bad" />
-    <p class="min-h-6 font-bold text-danger" role="alert">{{ bad ? 'The PINs don’t match. Start again.' : err }}</p>
-    <Keypad @key="key" />
   </main>
 </template>
