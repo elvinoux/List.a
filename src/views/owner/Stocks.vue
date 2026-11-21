@@ -1,12 +1,13 @@
 <script setup>
-import { ref, computed, reactive } from 'vue'
+import { ref, computed, reactive, watch } from 'vue'
 import { od, approvedStores } from '../../lib/ownerData'
-import { peso, LOW } from '../../lib/format'
+import { peso, LOW, TARGET_MARGIN, marginPct, marginLevel, pct1 } from '../../lib/format'
 import { setItemPrice, setApproved, saveErrorText } from '../../lib/data'
 import { showToast } from '../../lib/toast'
 import Card from '../../components/Card.vue'
 import Chip from '../../components/Chip.vue'
 import AppButton from '../../components/AppButton.vue'
+import Pager from '../../components/Pager.vue'
 
 // ---- Stock check (counts stay on this screen only)
 const cs = ref(null)
@@ -17,11 +18,22 @@ const rows = computed(() => od.items.filter(i => od.stock[checkStore.value]?.[i.
   const gap = c === undefined || c === '' ? null : Number(c) - app
   return { i, app, key: checkStore.value + i.id, gap }
 }))
+// 8 items a page. Typed counts live in `counts`, so they stay when you change page.
+const PER = 8
+const page = ref(1)
+const pages = computed(() => Math.max(1, Math.ceil(rows.value.length / PER)))
+const pageRows = computed(() => rows.value.slice((page.value - 1) * PER, page.value * PER))
+watch(checkStore, () => (page.value = 1))
+watch(pages, n => { if (page.value > n) page.value = n })
 const missing = computed(() => rows.value.reduce((n, r) => n + (r.gap < 0 ? -r.gap * (r.i.price || 0) : 0), 0))
 
 // ---- Prices
 const priced = computed(() => od.items.filter(i => i.price != null))
-const margin = i => (i.price && i.cost != null ? Math.round((i.price - i.cost) / i.price * 100) : null)
+const pPage = ref(1)
+const pPages = computed(() => Math.max(1, Math.ceil(priced.value.length / PER)))
+const pagePriced = computed(() => priced.value.slice((pPage.value - 1) * PER, pPage.value * PER))
+watch(pPages, n => { if (pPage.value > n) pPage.value = n })
+const margin = i => marginPct(i.price, i.cost)
 async function savePrice(i, field, raw) {
   const v = raw === '' ? null : Number(raw)
   if (field === 'price' && !(v > 0)) return showToast('Price must be more than 0.', { error: true })
@@ -48,7 +60,7 @@ const since = s => s.createdAt?.toDate().toLocaleDateString('en-PH', { month: 's
       <table class="w-full text-sm">
         <thead><tr class="border-b border-line text-left text-mute"><th class="py-1.5 font-semibold">Item</th><th class="text-right font-semibold">App says</th><th class="text-right font-semibold">Counted</th><th class="text-right font-semibold">Gap</th></tr></thead>
         <tbody>
-          <tr v-for="r in rows" :key="r.key" class="border-b border-line">
+          <tr v-for="r in pageRows" :key="r.key">
             <td class="py-1.5">{{ r.i.name }}</td>
             <td class="text-right tabular-nums">{{ r.app }}</td>
             <td class="text-right"><input :id="`cnt-${r.key}`" v-model="counts[r.key]" inputmode="numeric" :aria-label="`Counted ${r.i.name}`" class="min-h-11 w-16 field text-center text-base" /></td>
@@ -56,23 +68,25 @@ const since = s => s.createdAt?.toDate().toLocaleDateString('en-PH', { month: 's
           </tr>
         </tbody>
       </table>
-      <div class="mt-2.5 flex justify-between font-bold"><span>Missing value</span><span :class="missing && 'text-danger'">{{ peso(missing) }}</span></div>
+      <Pager v-model="page" :total="pages" label="stock check" />
+      <div class="mt-3 flex justify-between border-t border-line pt-3 font-bold"><span>Missing value</span><span :class="missing && 'text-danger'">{{ peso(missing) }}</span></div>
     </Card>
 
     <h2 class="money mt-1 text-xl">Prices and margin</h2>
-    <p class="text-mute">Your cost is what you pay for one piece. Changes apply to new sales only. Red margin = under 15%.</p>
+    <p class="text-mute">Your cost is what you pay for one piece. Changes apply to new sales only. Healthy margin = {{ TARGET_MARGIN }}% or more.</p>
     <Card>
       <table class="w-full text-sm">
         <thead><tr class="border-b border-line text-left text-mute"><th class="py-1.5 font-semibold">Item</th><th class="text-right font-semibold">Cost ₱</th><th class="text-right font-semibold">Price ₱</th><th class="text-right font-semibold">Margin</th></tr></thead>
         <tbody>
-          <tr v-for="i in priced" :key="i.id" class="border-b border-line">
+          <tr v-for="i in pagePriced" :key="i.id">
             <td class="py-1.5">{{ i.name }}</td>
             <td class="text-right"><input :id="`pc-${i.id}`" :value="i.cost ?? ''" inputmode="decimal" :aria-label="`Cost of ${i.name}`" @change="savePrice(i, 'cost', $event.target.value)" class="min-h-11 w-16 field text-center text-base" /></td>
             <td class="text-right"><input :id="`pp-${i.id}`" :value="i.price" inputmode="decimal" :aria-label="`Price of ${i.name}`" @change="savePrice(i, 'price', $event.target.value)" class="min-h-11 w-16 field text-center text-base" /></td>
-            <td :class="['text-right tabular-nums', margin(i) !== null && margin(i) < 15 && 'font-bold text-danger']">{{ margin(i) === null ? '–' : margin(i) + '%' }}</td>
+            <td :class="['text-right tabular-nums', { good: 'text-go', low: 'font-bold text-warn', loss: 'font-bold text-danger' }[marginLevel(margin(i))]]">{{ margin(i) === null ? '–' : pct1(margin(i)) }}</td>
           </tr>
         </tbody>
       </table>
+      <Pager v-model="pPage" :total="pPages" label="prices" />
     </Card>
 
     <h2 class="money mt-1 text-xl">Store phones</h2>

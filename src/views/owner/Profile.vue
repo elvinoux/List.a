@@ -23,7 +23,7 @@ async function doLogOut() {
 <template>
   <section class="px-4 pt-4 pb-6">
     <h1 class="money text-[26px]">Profile</h1>
-    <p class="text-mute">Your owner account.</p>
+    <p class="mt-1.5 text-mute">Your owner account.</p>
 
     <dl class="mt-3 surface-card overflow-hidden">
       <div v-for="r in rows" :key="r.label" class="flex flex-col gap-0.5 border-b border-line px-4 py-3 last:border-b-0">

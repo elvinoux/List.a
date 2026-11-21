@@ -16,6 +16,7 @@ const routes = [
       { path: 'sell', component: () => import('./views/store/Sell.vue') },
       { path: 'restock', component: () => import('./views/store/Restock.vue') },
       { path: 'today', component: () => import('./views/store/Today.vue') },
+      { path: 'expenses', component: () => import('./views/store/Expenses.vue') },
       { path: 'profile', component: () => import('./views/store/Profile.vue') }
     ]
   },

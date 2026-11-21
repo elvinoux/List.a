@@ -27,9 +27,9 @@ const ITEMS = [
   ['Garlic powder', 'Repack', 'spices', '#b5562a', 12, 9], ['Matches box', 'Other', 'box', '#c68b4e', 3, 2]
 ]
 
-const samal = await user('samal@example.com', 'password')
-const store2 = await user('store2@example.com', 'password')
-const pending = await user('store3@example.com', 'password')
+const samal = await user('samal@example.com', 'password123!!')
+const store2 = await user('store2@example.com', 'password123!!')
+const pending = await user('store3@example.com', 'password123!!')
 await db.doc(`stores/${samal}`).set({ name: 'Samal stall', email: 'samal@example.com', approved: true, pinHash: pinHash(samal, '1234'), createdAt: Timestamp.fromDate(new Date('2026-10-29')) })
 await db.doc(`stores/${store2}`).set({ name: 'Store 2', email: 'store2@example.com', approved: true, pinHash: pinHash(store2, '1234'), createdAt: Timestamp.fromDate(new Date('2026-11-02')) })
 await db.doc(`stores/${pending}`).set({ name: 'Store 3', email: 'store3@example.com', approved: false, pinHash: pinHash(pending, '1234'), createdAt: Timestamp.now() })

@@ -5,6 +5,7 @@ import { sd, leftOf } from '../../lib/storeData'
 import { peso, newId } from '../../lib/format'
 import { recordSale, voidSale, saveErrorText } from '../../lib/data'
 import { showToast } from '../../lib/toast'
+import { t } from '../../lib/i18n'
 import ProductTile from '../../components/ProductTile.vue'
 import ProductIcon from '../../components/ProductIcon.vue'
 import CategoryChips from '../../components/CategoryChips.vue'
@@ -24,8 +25,8 @@ async function save() {
   try {
     await recordSale({ saleId: id, storeId: session.user.uid, item, qty: q })
     pick.value = null
-    showToast(`Saved: ${item.name} × ${q}, ${peso(q * item.price)}`, {
-      undo: async () => { try { await voidSale(id); showToast('Undone. It shows as voided.') } catch (e) { showToast(saveErrorText(e), { error: true }) } }
+    showToast(t('sell.saved', { name: item.name, n: q, amount: peso(q * item.price) }), {
+      undo: async () => { try { await voidSale(id); showToast(t('sell.undone')) } catch (e) { showToast(saveErrorText(e), { error: true }) } }
     })
   } catch (e) { err.value = saveErrorText(e) } // same saleId on retry: can't double-count
   finally { busy.value = false }
@@ -35,11 +36,11 @@ async function save() {
 <template>
   <section>
     <div class="px-4 pt-4">
-      <h1 class="money text-[26px]">What did they buy?</h1>
-      <p class="text-mute">Tap the item.</p>
+      <h1 class="money text-[26px]">{{ t('sell.title') }}</h1>
+      <p class="mt-1.5 text-mute">{{ t('sell.sub') }}</p>
     </div>
     <CategoryChips v-model="cat" />
-    <p v-if="sd.loaded && !shown.length" class="px-4 py-8 text-center text-mute">No items here yet.</p>
+    <p v-if="sd.loaded && !shown.length" class="px-4 py-8 text-center text-mute">{{ t('sell.empty') }}</p>
     <div class="grid grid-cols-2 gap-2.5 px-4 pt-3 pb-4 min-[420px]:grid-cols-3">
       <ProductTile v-for="it in shown" :key="it.id" :item="it" :left="leftOf(it.id)" @pick="open" />
     </div>
@@ -48,16 +49,16 @@ async function save() {
       <div class="flex flex-col items-center gap-1 text-center">
         <ProductIcon :shape="pick.shape" :color="pick.color" :size="84" />
         <h2 class="money text-[26px]">{{ pick.name }}</h2>
-        <p class="text-sm font-semibold text-mute">{{ peso(pick.price) }} each · {{ leftOf(pick.id) }} left on shelf</p>
-        <p class="mt-3 font-bold">How many?</p>
+        <p class="text-sm font-semibold text-mute">{{ t('sell.each', { price: peso(pick.price), n: leftOf(pick.id) }) }}</p>
+        <p class="mt-3 font-bold">{{ t('sell.howMany') }}</p>
         <Stepper v-model="qty" :min="1" :label="pick.name" class="my-2" />
-        <p class="money text-[30px]">Total {{ peso(qty * pick.price) }}</p>
-        <p v-if="qty > leftOf(pick.id)" class="font-semibold text-warn">The app says only {{ leftOf(pick.id) }} left. Save anyway if it’s really on the shelf.</p>
+        <p class="money text-[30px]">{{ t('sell.total', { amount: peso(qty * pick.price) }) }}</p>
+        <p v-if="qty > leftOf(pick.id)" class="font-semibold text-warn">{{ t('sell.overStock', { n: leftOf(pick.id) }) }}</p>
         <p v-if="err" class="font-semibold text-danger" role="alert">{{ err }}</p>
       </div>
       <div class="mt-4 flex flex-col gap-2.5">
-        <AppButton block :disabled="busy" @click="save">{{ busy ? 'Saving…' : err ? 'Try again' : 'Save sale' }}</AppButton>
-        <AppButton block variant="secondary" @click="pick = null">Cancel</AppButton>
+        <AppButton block :disabled="busy" @click="save">{{ busy ? t('common.saving') : err ? t('common.tryAgain') : t('sell.save') }}</AppButton>
+        <AppButton block variant="secondary" @click="pick = null">{{ t('common.cancel') }}</AppButton>
       </div>
     </Sheet>
   </section>

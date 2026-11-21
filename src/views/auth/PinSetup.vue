@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { session } from '../../lib/session'
 import { hashPin } from '../../lib/pin'
+import { t } from '../../lib/i18n'
 import { setPinHash } from '../../lib/data'
 import Keypad from '../../components/Keypad.vue'
 import PinDots from '../../components/PinDots.vue'
@@ -18,7 +19,7 @@ async function key(k) {
   try {
     await setPinHash(session.user.uid, await hashPin(session.user.uid, pin.value))
     session.unlocked = true
-  } catch { err.value = 'Not saved. Check your signal and try again.'; pin.value = ''; first.value = '' }
+  } catch { err.value = t('pin.notSaved'); pin.value = ''; first.value = '' }
 }
 </script>
 
@@ -27,11 +28,11 @@ async function key(k) {
     <div class="mx-auto flex w-full max-w-[480px] flex-col items-center justify-center gap-3 rounded-[28px] bg-sign px-4 py-10 text-center">
       <h1 class="money text-[26px]">{{ session.store?.name }}</h1>
       <div class="flex flex-col gap-2">
-        <p class="font-bold">{{ first ? 'Type the PIN again' : 'Choose a 4-digit PIN' }}</p>
-        <p class="text-sm">{{ first ? 'To make sure it’s right.' : 'Store keepers enter this to open the app.' }}</p>
+        <p class="font-bold">{{ first ? t('pin.again') : t('pin.choose') }}</p>
+        <p class="text-sm">{{ first ? t('pin.againSub') : t('pin.chooseSub') }}</p>
       </div>
       <PinDots :count="pin.length" :error="bad" />
-      <p class="min-h-5 text-sm font-bold text-danger" role="alert">{{ bad ? 'The PINs don’t match. Start again.' : err }}</p>
+      <p class="min-h-5 text-sm font-bold text-danger" role="alert">{{ bad ? t('pin.mismatch') : err }}</p>
       <Keypad @key="key" />
     </div>
   </main>

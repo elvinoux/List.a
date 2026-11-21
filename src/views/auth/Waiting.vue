@@ -1,5 +1,6 @@
 <script setup>
 import { session, logOut } from '../../lib/session'
+import { t } from '../../lib/i18n'
 import BrandMark from '../../components/BrandMark.vue'
 import AppButton from '../../components/AppButton.vue'
 </script>
@@ -9,10 +10,10 @@ import AppButton from '../../components/AppButton.vue'
     <BrandMark />
     <div class="flex-1" />
     <section class="surface-card p-4">
-      <h1 class="money text-xl">Waiting for the owner</h1>
-      <p class="mt-2 text-mute">{{ session.store?.name }} is set up. Ask the owner to approve this phone in List.a. This screen updates by itself.</p>
+      <h1 class="money text-xl">{{ t('wait.title') }}</h1>
+      <p class="mt-2 text-mute">{{ t('wait.body', { name: session.store?.name }) }}</p>
     </section>
     <div class="flex-1" />
-    <AppButton block variant="secondary" @click="logOut">Log out</AppButton>
+    <AppButton block variant="secondary" @click="logOut">{{ t('wait.logout') }}</AppButton>
   </main>
 </template>

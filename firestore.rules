@@ -36,9 +36,11 @@ service cloud.firestore {
 
     match /items/{itemId} {
       allow read: if owner() || isStore();
-      // Store keepers can add an item but never set its price or cost.
+      // Store keepers can add an item with what they paid (cost per piece), but never set its selling price.
       allow create: if active()
-        && request.resource.data.price == null && request.resource.data.cost == null
+        && request.resource.data.price == null
+        && (request.resource.data.cost == null || (request.resource.data.cost is number && request.resource.data.cost >= 0 && request.resource.data.cost < 1000000))
+        && (request.resource.data.get('buy', null) == null || request.resource.data.buy is map)
         && request.resource.data.hidden == false
         && request.resource.data.createdByStore == request.auth.uid;
       allow update, delete: if owner();
@@ -64,6 +66,32 @@ service cloud.firestore {
       allow read: if owner() || (isStore() && (resource == null || resource.data.storeId == request.auth.uid));
       allow create: if active() && request.resource.data.storeId == request.auth.uid;
       allow update, delete: if owner();
+    }
+
+    match /expenses/{eid} {
+      allow read: if owner() || (isStore() && (resource == null || resource.data.storeId == request.auth.uid));
+      allow create: if active()
+        && request.resource.data.storeId == request.auth.uid
+        && request.resource.data.void == false
+        && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 1000000
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 300;
+      // Only void, never delete or edit.
+      allow update: if active() && resource.data.storeId == request.auth.uid
+        && resource.data.void == false && request.resource.data.void == true
+        && onlyChanged(['void', 'voidAt']);
+      allow delete: if false;
+    }
+
+    match /removals/{rid} {
+      allow read: if owner() || (isStore() && resource.data.storeId == request.auth.uid);
+      // A store asks; it must say why. Only the owner decides.
+      allow create: if active()
+        && request.resource.data.storeId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.reason is string && request.resource.data.reason.size() >= 3 && request.resource.data.reason.size() <= 500;
+      allow update: if owner() && onlyChanged(['status', 'decidedAt']);
+      allow delete: if false;
     }
 
     match /dailyTotals/{tid} {

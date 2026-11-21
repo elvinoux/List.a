@@ -4,6 +4,7 @@ import {
 } from 'firebase/firestore'
 import { db } from '../firebase'
 import { dayKey, startOfDay, colorFor } from './format'
+import { t } from './i18n'
 
 // ---------- Online-only guard ----------
 // Transactions need the server, so they fail without signal instead of queueing.
@@ -17,8 +18,8 @@ async function online(fn, ms = 10000) {
   } finally { clearTimeout(t) }
 }
 export const saveErrorText = e => (e instanceof OfflineError || e?.code === 'unavailable')
-  ? 'Not saved. No signal. Try again.'
-  : 'Not saved. Something went wrong. Try again.'
+  ? t('err.offline')
+  : t('err.other')
 
 // ---------- Reads (live) ----------
 const live = (q, cb) => onSnapshot(q, s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))))
@@ -87,10 +88,11 @@ export function undoRestock({ storeId, lines }) {
   return online(() => b.commit())
 }
 
-export function addItem({ storeId, name, kind, shape, qty }) {
+// cost: what one piece cost the store (bundle price ÷ pieces). buy: how it was bought, for the owner to see.
+export function addItem({ storeId, name, kind, shape, qty, cost = null, buy = null }) {
   const ref = doc(collection(db, 'items'))
   const b = writeBatch(db)
-  b.set(ref, { name: name.trim(), kind, shape, color: colorFor(name.trim()), price: null, cost: null, hidden: false, createdByStore: storeId, createdAt: serverTimestamp() })
+  b.set(ref, { name: name.trim(), kind, shape, color: colorFor(name.trim()), price: null, cost, buy, hidden: false, createdByStore: storeId, createdAt: serverTimestamp() })
   b.set(doc(db, 'stores', storeId, 'stock', ref.id), { qty: Number(qty) || 0 })
   return online(() => b.commit())
 }
@@ -104,3 +106,51 @@ export const setPinHash = (uid, pinHash) => updateDoc(doc(db, 'stores', uid), { 
 export const setItemPrice = (id, { price, cost }) => online(() => updateDoc(doc(db, 'items', id), { price, cost }))
 export const hideItem = id => online(() => updateDoc(doc(db, 'items', id), { hidden: true }))
 export const setApproved = (storeId, approved) => online(() => updateDoc(doc(db, 'stores', storeId), { approved }))
+
+// ---------- Expenses ----------
+// Money a store spends from the drawer (ice, bags, transport...). Counted in dailyTotals.expenses,
+// so daily and monthly net = sales − expenses. Like sales, never deleted: only voided.
+export const watchTodayExpenses = (storeId, cb) => live(query(collection(db, 'expenses'),
+  where('storeId', '==', storeId), where('at', '>=', Timestamp.fromDate(startOfDay())), orderBy('at', 'desc')), cb)
+export const watchAllTodayExpenses = cb => live(query(collection(db, 'expenses'),
+  where('at', '>=', Timestamp.fromDate(startOfDay())), orderBy('at', 'desc')), cb)
+
+// expenseId is made when the sheet opens, so a retry can never double-count.
+export function addExpense({ expenseId, storeId, name, amount, reason }) {
+  return online(() => runTransaction(db, async tx => {
+    const ref = doc(db, 'expenses', expenseId)
+    if ((await tx.get(ref)).exists()) return
+    const date = dayKey()
+    tx.set(ref, { storeId, name: name.trim(), amount, reason: reason.trim(), date, at: serverTimestamp(), void: false })
+    tx.set(doc(db, 'dailyTotals', `${storeId}_${date}`), {
+      storeId, date, expenses: increment(amount), expenseCount: increment(1)
+    }, { merge: true })
+  }))
+}
+export function voidExpense(expenseId) {
+  return online(() => runTransaction(db, async tx => {
+    const ref = doc(db, 'expenses', expenseId)
+    const snap = await tx.get(ref)
+    if (!snap.exists() || snap.data().void) return
+    const x = snap.data()
+    tx.update(ref, { void: true, voidAt: serverTimestamp() })
+    tx.set(doc(db, 'dailyTotals', `${x.storeId}_${x.date}`), { expenses: increment(-x.amount), expenseCount: increment(-1) }, { merge: true })
+  }))
+}
+
+// ---------- Remove-item requests ----------
+// A store keeper asks to remove an item, with a reason. Only the owner can remove it.
+export const watchMyRemovals = (storeId, cb) => live(query(collection(db, 'removals'), where('storeId', '==', storeId)), cb)
+export const watchPendingRemovals = cb => live(query(collection(db, 'removals'), where('status', '==', 'pending')), cb)
+export function requestRemoval({ storeId, item, reason }) {
+  return online(() => setDoc(doc(collection(db, 'removals')), {
+    storeId, itemId: item.id, itemName: item.name, reason: reason.trim(), status: 'pending', at: serverTimestamp()
+  }))
+}
+// Owner: approve hides the item for every store; reject keeps it.
+export function decideRemoval(req, approve) {
+  const b = writeBatch(db)
+  b.update(doc(db, 'removals', req.id), { status: approve ? 'approved' : 'rejected', decidedAt: serverTimestamp() })
+  if (approve) b.update(doc(db, 'items', req.itemId), { hidden: true })
+  return online(() => b.commit())
+}
