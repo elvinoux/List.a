@@ -81,7 +81,7 @@ for (const sid of [samal, store2]) {
 }
 console.log(`Seeded.
   Owner:       Google sign-in → "Add new account" → owner@example.com
-  Store phone: samal@example.com / password  (PIN 1234)
-  Store 2:     store2@example.com / password (PIN 1234)
-  Waiting:     store3@example.com / password (not approved yet)`)
+  Store phone: samal@example.com / password123!!  (PIN 1234)
+  Store 2:     store2@example.com / password123!! (PIN 1234)
+  Waiting:     store3@example.com / password123!! (not approved yet)`)
 process.exit(0)

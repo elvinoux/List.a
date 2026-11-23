@@ -2,7 +2,7 @@
 import { ref, computed, reactive, watch } from 'vue'
 import { od, approvedStores } from '../../lib/ownerData'
 import { peso, LOW, TARGET_MARGIN, marginPct, marginLevel, pct1 } from '../../lib/format'
-import { setItemPrice, setApproved, saveErrorText } from '../../lib/data'
+import { setItemPrice, setApproved, renameStore, saveErrorText } from '../../lib/data'
 import { showToast } from '../../lib/toast'
 import Card from '../../components/Card.vue'
 import Chip from '../../components/Chip.vue'
@@ -44,6 +44,18 @@ async function savePrice(i, field, raw) {
 
 // ---- Phones
 const confirmOut = ref(null)
+// Rename a store (e.g. it was set up with the email as its name)
+const renaming = ref(null), newName = ref(''), savingName = ref(false)
+const nameLooksLikeEmail = computed(() => /@|\.(com|net|org|ph)\b/i.test(newName.value))
+const newNameOk = computed(() => newName.value.trim().length >= 2 && !nameLooksLikeEmail.value)
+const startRename = s => { renaming.value = s.id; newName.value = /@/.test(s.name) ? '' : s.name }
+async function saveName(s) {
+  if (!newNameOk.value || savingName.value) return
+  savingName.value = true
+  try { await renameStore(s.id, newName.value); showToast(`Renamed to ${newName.value.trim()}.`); renaming.value = null }
+  catch (e) { showToast(saveErrorText(e), { error: true }) }
+  finally { savingName.value = false }
+}
 async function approve(s, yes) {
   try { await setApproved(s.id, yes); confirmOut.value = null; showToast(yes ? `${s.name} approved. The phone can sell now.` : `${s.name} logged out. It shows “Waiting for the owner” until you approve it again.`) }
   catch (e) { showToast(saveErrorText(e), { error: true }) }
@@ -92,9 +104,19 @@ const since = s => s.createdAt?.toDate().toLocaleDateString('en-PH', { month: 's
     <h2 class="money mt-1 text-xl">Store phones</h2>
     <p class="text-mute">Lost a phone, or a store keeper left? Log the phone out. It needs your approval again before it can sell.</p>
     <Card v-for="s in od.stores" :key="s.id" :class="!s.approved && 'border-dashed !border-warn'">
-      <div class="flex items-center justify-between"><h3 class="money text-xl">{{ s.name }}</h3>
-        <span :class="['text-sm font-bold', s.approved ? 'text-go' : 'text-warn']">{{ s.approved ? 'Logged in' : 'Waiting for you' }}</span></div>
-      <p class="text-sm text-mute">{{ s.email }} · since {{ since(s) }}{{ s.pinHash ? '' : ' · no PIN yet' }}</p>
+      <form v-if="renaming === s.id" class="flex flex-col gap-2" @submit.prevent="saveName(s)">
+        <label :for="`rn-${s.id}`" class="text-sm font-semibold">Store name</label>
+        <input :id="`rn-${s.id}`" v-model="newName" maxlength="60" autocomplete="off" class="field min-h-[52px] w-full px-4 text-[17px]" />
+        <p v-if="nameLooksLikeEmail" class="text-sm font-semibold text-danger">That looks like an email. Type the store’s name.</p>
+        <div class="flex justify-end gap-2">
+          <AppButton size="sm" variant="secondary" @click="renaming = null">Cancel</AppButton>
+          <AppButton size="sm" type="submit" :disabled="!newNameOk || savingName">{{ savingName ? 'Saving…' : 'Save name' }}</AppButton>
+        </div>
+      </form>
+      <div v-else class="flex items-center justify-between gap-2"><h3 class="money min-w-0 truncate text-xl">{{ s.name }}</h3>
+        <span :class="['shrink-0 text-sm font-bold', s.approved ? 'text-go' : 'text-warn']">{{ s.approved ? 'Logged in' : 'Waiting for you' }}</span></div>
+      <p class="text-sm text-mute">{{ s.email }} · since {{ since(s) }}{{ s.pinHash ? '' : ' · no PIN yet' }}
+        <button v-if="renaming !== s.id" type="button" @click="startRename(s)" class="ml-1 min-h-8 font-semibold text-ink underline underline-offset-2">Rename</button></p>
       <div class="mt-2.5 flex items-center justify-end gap-2">
         <template v-if="s.approved">
           <template v-if="confirmOut === s.id"><span class="font-bold">Log out {{ s.name }}?</span><AppButton size="sm" variant="secondary" @click="confirmOut = null">Keep</AppButton><AppButton size="sm" variant="danger" @click="approve(s, false)">Log out</AppButton></template>

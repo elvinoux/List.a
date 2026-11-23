@@ -106,6 +106,7 @@ export const setPinHash = (uid, pinHash) => updateDoc(doc(db, 'stores', uid), { 
 export const setItemPrice = (id, { price, cost }) => online(() => updateDoc(doc(db, 'items', id), { price, cost }))
 export const hideItem = id => online(() => updateDoc(doc(db, 'items', id), { hidden: true }))
 export const setApproved = (storeId, approved) => online(() => updateDoc(doc(db, 'stores', storeId), { approved }))
+export const renameStore = (storeId, name) => online(() => updateDoc(doc(db, 'stores', storeId), { name: name.trim() }))
 
 // ---------- Expenses ----------
 // Money a store spends from the drawer (ice, bags, transport...). Counted in dailyTotals.expenses,
