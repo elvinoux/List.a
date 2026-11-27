@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { session } from '../../lib/session'
 import { t, lang, setLang } from '../../lib/i18n'
 import AppButton from '../../components/AppButton.vue'
+import OwnerSwitch from '../../components/OwnerSwitch.vue'
 
 const since = computed(() => session.store?.createdAt?.toDate().toLocaleDateString('en-PH', { month: 'long', day: 'numeric', year: 'numeric' }))
 const rows = computed(() => [
@@ -51,5 +52,6 @@ const lock = () => (session.unlocked = false)
       <p class="text-sm text-mute">{{ t('profile.lockNote') }}</p>
     </div>
     <p class="mt-4 px-1 text-sm text-mute">{{ t('profile.newPhone') }}</p>
+    <OwnerSwitch class="mt-4" />
   </section>
 </template>

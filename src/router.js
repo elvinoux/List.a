@@ -35,6 +35,10 @@ const routes = [
 export const router = createRouter({ history: createWebHistory(), routes })
 
 export function requiredPath(to) {
+  // The owner link (/owner) works on any phone, even one logged in as a store:
+  // it opens the owner sign-in, and the store stays logged in unless the owner's Google account is used.
+  const ownerLink = to.path === '/owner/login' || to.matched.some(r => r.meta.owner)
+  if (ownerLink && session.role !== 'owner') return '/owner/login'
   if (!session.user) {
     if (to.meta.guest || to.path === '/store/signup') return null
     return '/welcome'

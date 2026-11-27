@@ -1,22 +1,16 @@
 <script setup>
 import { ref } from 'vue'
-import { signInWithPopup, signOut } from 'firebase/auth'
-import { auth, google, OWNER_EMAIL } from '../../firebase'
+import { session } from '../../lib/session'
+import { signInAsOwner, ownerSignInError } from '../../lib/ownerSignIn'
 import BrandMark from '../../components/BrandMark.vue'
 import AppButton from '../../components/AppButton.vue'
 
 const busy = ref(false), err = ref('')
 async function go() {
   busy.value = true; err.value = ''
-  try {
-    const { user } = await signInWithPopup(auth, google)
-    if ((user.email || '').toLowerCase() !== OWNER_EMAIL) {
-      await signOut(auth)
-      err.value = 'This Google account is not the owner.'
-    }
-  } catch (e) {
-    if (e.code !== 'auth/popup-closed-by-user') err.value = 'Could not sign in. Check your signal and try again.'
-  } finally { busy.value = false }
+  try { await signInAsOwner() } // the app moves to the owner view by itself
+  catch (e) { err.value = ownerSignInError(e) }
+  finally { busy.value = false }
 }
 </script>
 
@@ -27,6 +21,7 @@ async function go() {
     <AppButton block variant="secondary" :disabled="busy" @click="go">{{ busy ? 'Opening Google…' : 'Continue with Google' }}</AppButton>
     <p v-if="err" class="font-semibold text-danger" role="alert">{{ err }}</p>
     <p class="text-sm font-semibold text-mute">Only your Google account can open the owner view.</p>
-    <router-link to="/welcome" class="min-h-11 content-center text-center font-bold underline">Back</router-link>
+    <p v-if="session.role === 'store'" class="rounded-sm bg-sunken px-3 py-2 text-sm">This phone is logged in as <b>{{ session.store?.name || session.user?.email }}</b>. It stays logged in as the store unless you sign in with the owner account.</p>
+    <router-link :to="session.user ? '/' : '/welcome'" class="min-h-11 content-center text-center font-bold underline">{{ session.role === 'store' ? 'Back to the store' : 'Back' }}</router-link>
   </main>
 </template>

@@ -92,6 +92,7 @@ const DICT = {
     'wait.logout': 'Log out',
 
     // Stepper (screen readers)
+    'owner.switch': 'Owner? Open the owner view', 'owner.opening': 'Opening Google…',
     'step.less': 'Less {name}', 'step.more': 'One more {name}', 'step.quick': '{n} more {name}'
   },
 
@@ -158,6 +159,7 @@ const DICT = {
     'wait.body': 'Na-set up na ang {name}. Hangyoa ang tag-iya nga aprobahan kini nga cellphone sa List.a. Mo-update ra kini nga screen.',
     'wait.logout': 'Log out',
 
+    'owner.switch': 'Tag-iya? Ablihi ang owner view', 'owner.opening': 'Giablihan ang Google…',
     'step.less': 'Kuhaan og usa ang {name}', 'step.more': 'Dugangan og usa ang {name}', 'step.quick': 'Dugangan og {n} ang {name}'
   }
 }

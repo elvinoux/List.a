@@ -5,6 +5,7 @@ import { hashPin } from '../../lib/pin'
 import { t } from '../../lib/i18n'
 import Keypad from '../../components/Keypad.vue'
 import PinDots from '../../components/PinDots.vue'
+import OwnerSwitch from '../../components/OwnerSwitch.vue'
 
 const pin = ref(''), bad = ref(false)
 async function key(k) {
@@ -27,6 +28,7 @@ async function key(k) {
       <PinDots :count="pin.length" :error="bad" />
       <p class="min-h-5 text-sm font-bold text-danger" role="alert">{{ bad ? t('pin.wrong') : '' }}</p>
       <Keypad @key="key" />
+      <OwnerSwitch class="mt-3" />
     </div>
   </main>
 </template>

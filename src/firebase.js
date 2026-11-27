@@ -3,7 +3,7 @@ import { getAuth, GoogleAuthProvider, connectAuthEmulator } from 'firebase/auth'
 import { getFirestore, connectFirestoreEmulator } from 'firebase/firestore'
 
 const env = import.meta.env
-const app = initializeApp({
+export const app = initializeApp({
   apiKey: env.VITE_FB_API_KEY,
   authDomain: env.VITE_FB_AUTH_DOMAIN,
   projectId: env.VITE_FB_PROJECT_ID,
